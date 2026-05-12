@@ -1,138 +1,295 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="light">
 <head>
   <meta charset="UTF-8">
-  <!-- Вьюпорт нужен для корректного отображения на телефонах -->
+  <!-- Вьюпорт: корректное масштабирование на телефонах -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Калькулятор стоимости 3D-печати</title>
+  <title>Калькулятор стоимости 3D-печати — «1000 мелочей»</title>
   <style>
     /*
-      === Базовые стили ===
-      * { box-sizing } — padding и border входят в ширину блока, удобнее вёрстка
+      === Сброс и box-sizing ===
+      border-box: ширина включает padding — проще вёрстка.
     */
     *, *::before, *::after {
       box-sizing: border-box;
     }
 
+    /*
+      === Переменные светлой темы (по умолчанию) ===
+      data-theme на теге <html> переключает набор переменных.
+    */
     :root {
-      /* Цвета в духе магазина «1000 мелочей»: тёплый акцент, светлый фон */
-      --bg: #f5f3ef;
-      --bg-card: #ffffff;
-      --text: #2c2a26;
-      --text-muted: #6b6560;
-      --accent: #c45c26;
-      --accent-soft: #fff4ed;
-      --border: #e8e4dc;
-      --shadow: 0 8px 32px rgba(44, 42, 38, 0.08);
-      --radius: 16px;
-      --radius-sm: 10px;
-      --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --bg: #f0ede8;
+      --bg-elevated: #ffffff;
+      --text: #1a1917;
+      --text-muted: #5c5852;
+      --accent: #e85d04;
+      --accent-hover: #f48c28;
+      --accent-soft: rgba(232, 93, 4, 0.12);
+      --accent-glow: rgba(232, 93, 4, 0.25);
+      --border: #e2ddd4;
+      --input-bg: #faf9f7;
+      --header-bg: rgba(255, 255, 255, 0.72);
+      --header-border: rgba(0, 0, 0, 0.06);
+      --shadow-sm: 0 2px 8px rgba(26, 25, 23, 0.06);
+      --shadow-md: 0 12px 40px rgba(26, 25, 23, 0.08);
+      --shadow-lg: 0 24px 64px rgba(26, 25, 23, 0.1);
+      --radius: 20px;
+      --radius-sm: 12px;
+      --radius-pill: 999px;
+      --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-display: ui-serif, Georgia, "Times New Roman", serif;
+      --transition-theme: background-color 0.4s ease, color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    /* === Тёмная тема: тёмный фон, светлые карточки, читаемый текст === */
+    :root[data-theme="dark"] {
+      --bg: #12110f;
+      --bg-elevated: #f4f1ec;
+      --text: #1c1b19;
+      --text-muted: #5a5650;
+      --accent: #ff8c42;
+      --accent-hover: #ffa866;
+      --accent-soft: rgba(255, 140, 66, 0.2);
+      --accent-glow: rgba(255, 140, 66, 0.35);
+      --border: #dcd6cc;
+      --input-bg: #ffffff;
+      --header-bg: rgba(30, 28, 26, 0.85);
+      --header-border: rgba(255, 255, 255, 0.08);
+      --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 16px 48px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 28px 80px rgba(0, 0, 0, 0.45);
+    }
+
+    html {
+      transition: var(--transition-theme);
     }
 
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: var(--font);
+      font-family: var(--font-ui);
       color: var(--text);
       background: var(--bg);
-      /* Лёгкий градиент и «точки» — ощущение витрины с мелочами */
       background-image:
-        radial-gradient(circle at 20% 20%, rgba(196, 92, 38, 0.06) 0%, transparent 45%),
-        radial-gradient(circle at 80% 80%, rgba(196, 92, 38, 0.05) 0%, transparent 40%);
-      line-height: 1.5;
-      padding: 24px 16px 32px;
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(232, 93, 4, 0.08), transparent),
+        radial-gradient(ellipse 60% 40% at 100% 100%, rgba(232, 93, 4, 0.05), transparent);
+      line-height: 1.55;
+      padding: 0 16px 40px;
+      padding-top: 88px;
+      transition: var(--transition-theme);
     }
 
-    .wrap {
-      max-width: 440px;
+    :root[data-theme="dark"] body {
+      background-image:
+        radial-gradient(ellipse 70% 45% at 50% 0%, rgba(255, 140, 66, 0.12), transparent),
+        radial-gradient(ellipse 50% 35% at 0% 100%, rgba(255, 140, 66, 0.06), transparent);
+    }
+
+    /* === Кнопка темы: фиксированно в правом верхнем углу === */
+    .theme-toggle {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 100;
+      width: 48px;
+      height: 48px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      background: var(--bg-elevated);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      line-height: 1;
+      transition: transform 0.2s ease, box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .theme-toggle:hover {
+      transform: scale(1.06);
+      box-shadow: var(--shadow-md);
+      border-color: var(--accent);
+    }
+
+    .theme-toggle:active {
+      transform: scale(0.96);
+    }
+
+    /* В светлой теме — 🌙 (перейти в тёмную), в тёмной — ☀️ (вернуться в светлую) */
+    :root[data-theme="light"] .theme-toggle .icon-sun {
+      display: none;
+    }
+
+    :root[data-theme="light"] .theme-toggle .icon-moon {
+      display: inline;
+    }
+
+    :root[data-theme="dark"] .theme-toggle .icon-sun {
+      display: inline;
+    }
+
+    :root[data-theme="dark"] .theme-toggle .icon-moon {
+      display: none;
+    }
+
+    .shell {
+      max-width: 520px;
       margin: 0 auto;
+    }
+
+    /* === Шапка сайта === */
+    .site-header {
+      margin-bottom: 28px;
+      padding: 20px 22px;
+      border-radius: var(--radius);
+      background: var(--header-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--header-border);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      transition: var(--transition-theme);
+    }
+
+    .brand-logo {
+      flex-shrink: 0;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.12));
+    }
+
+    .brand-logo svg {
+      display: block;
+      width: 72px;
+      height: 72px;
+    }
+
+    /* Растровый логотип подставляется скриптом, если есть файл assets/logo.png */
+    .brand-logo-img {
+      width: 72px;
+      height: 72px;
+      object-fit: contain;
+      border-radius: 50%;
+      display: block;
+    }
+
+    .brand-text h1 {
+      margin: 0 0 4px;
+      font-family: var(--font-display);
+      font-size: clamp(1.35rem, 4vw, 1.6rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .brand-text .tagline {
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--accent);
+      letter-spacing: 0.01em;
+    }
+
+    .brand-text .subtitle {
+      margin: 8px 0 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      max-width: 36ch;
+    }
+
+    :root[data-theme="dark"] .brand-text h1 {
+      color: #f5f2ed;
+    }
+
+    :root[data-theme="dark"] .brand-text .subtitle {
+      color: rgba(245, 242, 237, 0.75);
     }
 
     /* Карточка калькулятора */
     .card {
-      background: var(--bg-card);
+      background: var(--bg-elevated);
       border-radius: var(--radius);
-      box-shadow: var(--shadow);
+      box-shadow: var(--shadow-md);
       border: 1px solid var(--border);
-      padding: 28px 24px 24px;
+      padding: 28px 24px 26px;
+      transition: var(--transition-theme);
     }
 
-    h1 {
-      margin: 0 0 8px;
-      font-size: 1.35rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--text);
-    }
-
-    .subtitle {
-      margin: 0 0 24px;
+    .card-lead {
+      margin: 0 0 22px;
       font-size: 0.9rem;
       color: var(--text-muted);
     }
 
-    /* Одна строка формы: подпись + поле */
     .field {
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
 
     .field label {
       display: block;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 600;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
       color: var(--text);
+      letter-spacing: 0.02em;
     }
 
     .field input {
       width: 100%;
-      padding: 12px 14px;
+      padding: 13px 16px;
       font-size: 1rem;
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      background: #fafaf8;
+      background: var(--input-bg);
       color: var(--text);
-      transition: border-color 0.15s, box-shadow 0.15s;
+      transition: border-color 0.2s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+
+    .field input:hover {
+      border-color: rgba(232, 93, 4, 0.35);
     }
 
     .field input:focus {
       outline: none;
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft);
+      box-shadow: 0 0 0 4px var(--accent-soft);
     }
 
     .field input::placeholder {
-      color: #aaa;
+      color: #9a9590;
     }
 
-    /* Кнопка расчёта */
     .btn {
       width: 100%;
-      margin-top: 8px;
-      padding: 14px 18px;
+      margin-top: 10px;
+      padding: 15px 20px;
       font-size: 1rem;
       font-weight: 600;
       color: #fff;
-      background: linear-gradient(180deg, #d66a35 0%, var(--accent) 100%);
+      background: linear-gradient(135deg, var(--accent-hover) 0%, var(--accent) 55%, #c2410c 100%);
       border: none;
       border-radius: var(--radius-sm);
       cursor: pointer;
-      box-shadow: 0 4px 14px rgba(196, 92, 38, 0.35);
-      transition: transform 0.1s, box-shadow 0.15s;
+      box-shadow: 0 6px 24px var(--accent-glow);
+      transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.2s ease;
     }
 
     .btn:hover {
-      box-shadow: 0 6px 20px rgba(196, 92, 38, 0.4);
+      box-shadow: 0 10px 32px var(--accent-glow);
+      filter: brightness(1.05);
+      transform: translateY(-1px);
     }
 
     .btn:active {
-      transform: scale(0.98);
+      transform: translateY(0) scale(0.99);
     }
 
-    /* Сообщение об ошибке или подсказка */
     .message {
-      margin-top: 16px;
-      padding: 12px 14px;
+      margin-top: 18px;
+      padding: 14px 16px;
       border-radius: var(--radius-sm);
       font-size: 0.9rem;
       display: none;
@@ -143,15 +300,20 @@
     }
 
     .message.error {
-      background: #fff0f0;
-      border: 1px solid #f0c4c4;
-      color: #8b2e2e;
+      background: rgba(220, 38, 38, 0.08);
+      border: 1px solid rgba(220, 38, 38, 0.22);
+      color: #b91c1c;
     }
 
-    /* Блок с результатами */
+    :root[data-theme="dark"] .message.error {
+      background: rgba(254, 202, 202, 0.25);
+      color: #7f1d1d;
+      border-color: rgba(185, 28, 28, 0.35);
+    }
+
     .results {
-      margin-top: 20px;
-      padding-top: 20px;
+      margin-top: 22px;
+      padding-top: 22px;
       border-top: 1px solid var(--border);
       display: none;
     }
@@ -161,20 +323,22 @@
     }
 
     .results h2 {
-      margin: 0 0 14px;
-      font-size: 1rem;
+      margin: 0 0 16px;
+      font-size: 0.78rem;
       font-weight: 700;
-      color: var(--text);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
     }
 
     .result-row {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      gap: 12px;
-      padding: 10px 0;
+      gap: 14px;
+      padding: 12px 0;
       font-size: 0.95rem;
-      border-bottom: 1px solid #f0ede8;
+      border-bottom: 1px solid var(--border);
     }
 
     .result-row:last-child {
@@ -189,83 +353,134 @@
       font-weight: 600;
       color: var(--text);
       text-align: right;
+      font-variant-numeric: tabular-nums;
     }
 
-    /* Итоговая цена выделена */
     .result-row.highlight {
-      margin-top: 8px;
-      padding: 14px 12px;
+      margin-top: 10px;
+      padding: 16px 16px;
       background: var(--accent-soft);
       border-radius: var(--radius-sm);
-      border: none;
+      border: 1px solid rgba(232, 93, 4, 0.2);
     }
 
     .result-row.highlight .name,
     .result-row.highlight .value {
-      color: var(--accent);
+      color: #c2410c;
       font-weight: 700;
     }
 
-    /* Подпись магазина */
+    :root[data-theme="dark"] .result-row.highlight .name,
+    :root[data-theme="dark"] .result-row.highlight .value {
+      color: #c2410c;
+    }
+
     .footer {
-      margin-top: 28px;
+      margin-top: 32px;
       text-align: center;
-      font-size: 0.85rem;
+      font-size: 0.86rem;
       color: var(--text-muted);
+    }
+
+    :root[data-theme="dark"] .footer {
+      color: rgba(245, 242, 237, 0.55);
     }
 
     .footer strong {
       color: var(--text);
       font-weight: 600;
     }
+
+    :root[data-theme="dark"] .footer strong {
+      color: rgba(245, 242, 237, 0.9);
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding-top: 80px;
+      }
+
+      .site-header {
+        flex-direction: column;
+        text-align: center;
+        padding: 22px 18px;
+      }
+
+      .brand-text .subtitle {
+        max-width: none;
+        margin-left: auto;
+        margin-right: auto;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <!--
+    Кнопка смены темы: aria-label для скринридеров.
+    В светлой теме видна 🌙 (переключить на тёмную), в тёмной — ☀️ (на светлую).
+  -->
+  <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Переключить тему оформления">
+    <span class="icon-sun" aria-hidden="true">☀️</span>
+    <span class="icon-moon" aria-hidden="true">🌙</span>
+  </button>
+
+  <div class="shell">
+    <header class="site-header">
+      <div class="brand-logo" id="brand-logo">
+        <!-- SVG по умолчанию; при наличии assets/logo.png скрипт покажет фото -->
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="50" cy="50" r="46" fill="#fff" stroke="#1a1917" stroke-width="1.5"/>
+          <circle cx="50" cy="50" r="42" fill="none" stroke="#e85d04" stroke-width="2.5" opacity="0.9"/>
+          <text x="50" y="46" text-anchor="middle" font-family="Georgia, serif" font-size="22" font-weight="700" fill="#1a1917">1000</text>
+          <text x="50" y="64" text-anchor="middle" font-family="ui-serif, Georgia, serif" font-size="11" font-style="italic" fill="#e85d04">мелочей</text>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>«1000 мелочей»</h1>
+        <p class="tagline">Калькулятор стоимости 3D-печати</p>
+        <p class="subtitle">Укажите параметры ниже — все вычисления выполняются локально в браузере.</p>
+      </div>
+    </header>
+
     <div class="card">
-      <h1>Калькулятор стоимости 3D-печати</h1>
-      <p class="subtitle">Укажите параметры и нажмите кнопку — расчёт выполняется на вашем устройстве.</p>
+      <p class="card-lead">Заполните поля и нажмите «Рассчитать стоимость».</p>
 
       <form id="calc-form" novalidate>
-        <!-- novalidate отключает встроенную HTML5-валидацию: мы показываем свои сообщения -->
-
         <div class="field">
           <label for="weight">Вес модели, г</label>
-          <input type="number" id="weight" name="weight" min="0" step="0.01" placeholder="Например, 45">
+          <input type="number" id="weight" name="weight" min="0" step="0.01" placeholder="Например, 45" autocomplete="off">
         </div>
 
         <div class="field">
           <label for="plastic-price">Стоимость пластика за 1 кг, ₽</label>
-          <input type="number" id="plastic-price" name="plastic-price" min="0" step="0.01" placeholder="Например, 1200">
+          <input type="number" id="plastic-price" name="plastic-price" min="0" step="0.01" placeholder="Например, 1200" autocomplete="off">
         </div>
 
         <div class="field">
           <label for="hours">Время печати, ч</label>
-          <input type="number" id="hours" name="hours" min="0" step="0.01" placeholder="Например, 3.5">
+          <input type="number" id="hours" name="hours" min="0" step="0.01" placeholder="Например, 3.5" autocomplete="off">
         </div>
 
         <div class="field">
           <label for="hour-rate">Стоимость 1 ч работы принтера, ₽</label>
-          <input type="number" id="hour-rate" name="hour-rate" min="0" step="0.01" placeholder="Например, 50">
+          <input type="number" id="hour-rate" name="hour-rate" min="0" step="0.01" placeholder="Например, 50" autocomplete="off">
         </div>
 
         <div class="field">
           <label for="extra">Дополнительные расходы, ₽</label>
-          <input type="number" id="extra" name="extra" min="0" step="0.01" placeholder="Электричество, упаковка… или 0">
+          <input type="number" id="extra" name="extra" min="0" step="0.01" placeholder="Электричество, упаковка… или 0" autocomplete="off">
         </div>
 
         <div class="field">
           <label for="markup">Наценка, %</label>
-          <input type="number" id="markup" name="markup" min="0" step="0.1" placeholder="Например, 30">
+          <input type="number" id="markup" name="markup" min="0" step="0.1" placeholder="Например, 30" autocomplete="off">
         </div>
 
         <button type="submit" class="btn">Рассчитать стоимость</button>
       </form>
 
-      <!-- Сюда выводим текст ошибки, если что-то не заполнено -->
       <div id="message" class="message error" role="alert"></div>
 
-      <!-- Блок результатов скрыт до первого успешного расчёта -->
       <div id="results" class="results" aria-live="polite">
         <h2>Результат</h2>
         <div class="result-row">
@@ -298,13 +513,15 @@
     (function () {
       'use strict';
 
-      /*
-        === Ссылки на элементы страницы ===
-        document.getElementById — находит элемент по атрибуту id
-      */
+      /* Ключ в localStorage — произвольная строка, главное быть последовательным */
+      var THEME_KEY = 'calc3d-theme';
+
       var form = document.getElementById('calc-form');
       var messageEl = document.getElementById('message');
       var resultsEl = document.getElementById('results');
+      var themeToggle = document.getElementById('theme-toggle');
+      var root = document.documentElement;
+      var brandLogoWrap = document.getElementById('brand-logo');
 
       var outPlastic = document.getElementById('out-plastic');
       var outPrinter = document.getElementById('out-printer');
@@ -313,27 +530,70 @@
       var outSale = document.getElementById('out-sale');
 
       /**
-       * Показывает сообщение об ошибке и скрывает результаты.
-       * @param {string} text — текст для пользователя
+       * Читает сохранённую тему и выставляет data-theme на <html>.
+       * Если записи нет — остаётся светлая (как в разметке).
        */
+      function applyStoredTheme() {
+        try {
+          var saved = localStorage.getItem(THEME_KEY);
+          if (saved === 'dark' || saved === 'light') {
+            root.setAttribute('data-theme', saved);
+          }
+        } catch (e) {
+          /* В приватном режиме localStorage может быть недоступен — просто игнорируем */
+        }
+      }
+
+      /** Сохраняет выбранную тему и переключает светлая ↔ тёмная */
+      function toggleTheme() {
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem(THEME_KEY, next);
+        } catch (e) {}
+      }
+
+      applyStoredTheme();
+
+      themeToggle.addEventListener('click', function () {
+        toggleTheme();
+      });
+
+      /**
+       * Пытаемся загрузить assets/logo.png. Если файл есть — показываем его вместо SVG.
+       * Если файла нет (404), оставляем векторный логотип — сайт всё равно выглядит цельно.
+       */
+      function tryLoadRasterLogo() {
+        if (!brandLogoWrap) return;
+        var svg = brandLogoWrap.querySelector('svg');
+        if (!svg) return;
+        var img = new Image();
+        img.className = 'brand-logo-img';
+        img.alt = 'Логотип «1000 мелочей»';
+        img.decoding = 'async';
+        img.onload = function () {
+          brandLogoWrap.insertBefore(img, svg);
+          svg.style.display = 'none';
+        };
+        img.onerror = function () {
+          /* Файла нет — ничего не делаем, остаётся SVG */
+        };
+        img.src = 'assets/logo.png';
+      }
+
+      tryLoadRasterLogo();
+
       function showError(text) {
         messageEl.textContent = text;
         messageEl.classList.add('visible');
         resultsEl.classList.remove('visible');
       }
 
-      /** Скрывает сообщение об ошибке */
       function hideError() {
         messageEl.classList.remove('visible');
         messageEl.textContent = '';
       }
 
-      /**
-       * Читает значение поля как число.
-       * trim() убирает пробелы по краям строки.
-       * @param {string} id — id поля ввода
-       * @returns {number|null} число или null, если пусто или не число
-       */
       function readNumber(id) {
         var input = document.getElementById(id);
         var raw = input.value.trim();
@@ -347,9 +607,6 @@
         return n;
       }
 
-      /**
-       * Форматирует сумму в рублях: пробел как разделитель тысяч, запятая — дробная часть (как часто в РФ).
-       */
       function formatMoney(value) {
         var s = Math.abs(value).toFixed(2);
         var dot = s.indexOf('.');
@@ -360,11 +617,7 @@
         return sign + intPart + ',' + decPart + '\u00a0₽';
       }
 
-      /**
-       * Обработчик отправки формы (клик по кнопке или Enter в поле).
-       */
       form.addEventListener('submit', function (event) {
-        // preventDefault() — не перезагружать страницу (стандартное поведение формы)
         event.preventDefault();
 
         var weight = readNumber('weight');
@@ -374,7 +627,6 @@
         var extra = readNumber('extra');
         var markup = readNumber('markup');
 
-        // Проверяем каждое поле по очереди — пользователю понятнее, что именно не заполнено
         if (weight === null) {
           showError('Укажите вес модели в граммах.');
           return;
@@ -431,13 +683,6 @@
 
         hideError();
 
-        /*
-          === Формулы ===
-          Пластик: вес в кг = граммы / 1000, умножаем на цену за кг
-          Принтер: часы × ставка за час
-          Себестоимость = пластик + принтер + доп. расходы
-          Цена продажи = себестоимость × (1 + наценка/100)
-        */
         var plasticCost = (weight / 1000) * plasticPerKg;
         var printerCost = hours * hourRate;
         var extraCost = extra;
