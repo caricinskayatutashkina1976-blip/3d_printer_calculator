@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <!-- Вьюпорт нужен для корректного отображения на телефонах -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Калькулятор стоимости 3D-печати</title>
+  <style>
+    /*
+      === Базовые стили ===
+      * { box-sizing } — padding и border входят в ширину блока, удобнее вёрстка
+    */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    :root {
+      /* Цвета в духе магазина «1000 мелочей»: тёплый акцент, светлый фон */
+      --bg: #f5f3ef;
+      --bg-card: #ffffff;
+      --text: #2c2a26;
+      --text-muted: #6b6560;
+      --accent: #c45c26;
+      --accent-soft: #fff4ed;
+      --border: #e8e4dc;
+      --shadow: 0 8px 32px rgba(44, 42, 38, 0.08);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font);
+      color: var(--text);
+      background: var(--bg);
+      /* Лёгкий градиент и «точки» — ощущение витрины с мелочами */
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(196, 92, 38, 0.06) 0%, transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(196, 92, 38, 0.05) 0%, transparent 40%);
+      line-height: 1.5;
+      padding: 24px 16px 32px;
+    }
+
+    .wrap {
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    /* Карточка калькулятора */
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      padding: 28px 24px 24px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .subtitle {
+      margin: 0 0 24px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* Одна строка формы: подпись + поле */
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .field input {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #fafaf8;
+      color: var(--text);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .field input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .field input::placeholder {
+      color: #aaa;
+    }
+
+    /* Кнопка расчёта */
+    .btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 14px 18px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #fff;
+      background: linear-gradient(180deg, #d66a35 0%, var(--accent) 100%);
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(196, 92, 38, 0.35);
+      transition: transform 0.1s, box-shadow 0.15s;
+    }
+
+    .btn:hover {
+      box-shadow: 0 6px 20px rgba(196, 92, 38, 0.4);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Сообщение об ошибке или подсказка */
+    .message {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .message.visible {
+      display: block;
+    }
+
+    .message.error {
+      background: #fff0f0;
+      border: 1px solid #f0c4c4;
+      color: #8b2e2e;
+    }
+
+    /* Блок с результатами */
+    .results {
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: none;
+    }
+
+    .results.visible {
+      display: block;
+    }
+
+    .results h2 {
+      margin: 0 0 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding: 10px 0;
+      font-size: 0.95rem;
+      border-bottom: 1px solid #f0ede8;
+    }
+
+    .result-row:last-child {
+      border-bottom: none;
+    }
+
+    .result-row .name {
+      color: var(--text-muted);
+    }
+
+    .result-row .value {
+      font-weight: 600;
+      color: var(--text);
+      text-align: right;
+    }
+
+    /* Итоговая цена выделена */
+    .result-row.highlight {
+      margin-top: 8px;
+      padding: 14px 12px;
+      background: var(--accent-soft);
+      border-radius: var(--radius-sm);
+      border: none;
+    }
+
+    .result-row.highlight .name,
+    .result-row.highlight .value {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Подпись магазина */
+    .footer {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .footer strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Калькулятор стоимости 3D-печати</h1>
+      <p class="subtitle">Укажите параметры и нажмите кнопку — расчёт выполняется на вашем устройстве.</p>
+
+      <form id="calc-form" novalidate>
+        <!-- novalidate отключает встроенную HTML5-валидацию: мы показываем свои сообщения -->
+
+        <div class="field">
+          <label for="weight">Вес модели, г</label>
+          <input type="number" id="weight" name="weight" min="0" step="0.01" placeholder="Например, 45">
+        </div>
+
+        <div class="field">
+          <label for="plastic-price">Стоимость пластика за 1 кг, ₽</label>
+          <input type="number" id="plastic-price" name="plastic-price" min="0" step="0.01" placeholder="Например, 1200">
+        </div>
+
+        <div class="field">
+          <label for="hours">Время печати, ч</label>
+          <input type="number" id="hours" name="hours" min="0" step="0.01" placeholder="Например, 3.5">
+        </div>
+
+        <div class="field">
+          <label for="hour-rate">Стоимость 1 ч работы принтера, ₽</label>
+          <input type="number" id="hour-rate" name="hour-rate" min="0" step="0.01" placeholder="Например, 50">
+        </div>
+
+        <div class="field">
+          <label for="extra">Дополнительные расходы, ₽</label>
+          <input type="number" id="extra" name="extra" min="0" step="0.01" placeholder="Электричество, упаковка… или 0">
+        </div>
+
+        <div class="field">
+          <label for="markup">Наценка, %</label>
+          <input type="number" id="markup" name="markup" min="0" step="0.1" placeholder="Например, 30">
+        </div>
+
+        <button type="submit" class="btn">Рассчитать стоимость</button>
+      </form>
+
+      <!-- Сюда выводим текст ошибки, если что-то не заполнено -->
+      <div id="message" class="message error" role="alert"></div>
+
+      <!-- Блок результатов скрыт до первого успешного расчёта -->
+      <div id="results" class="results" aria-live="polite">
+        <h2>Результат</h2>
+        <div class="result-row">
+          <span class="name">Стоимость пластика</span>
+          <span class="value" id="out-plastic"></span>
+        </div>
+        <div class="result-row">
+          <span class="name">Стоимость работы принтера</span>
+          <span class="value" id="out-printer"></span>
+        </div>
+        <div class="result-row">
+          <span class="name">Дополнительные расходы</span>
+          <span class="value" id="out-extra"></span>
+        </div>
+        <div class="result-row">
+          <span class="name">Себестоимость</span>
+          <span class="value" id="out-cost"></span>
+        </div>
+        <div class="result-row highlight">
+          <span class="name">Рекомендуемая цена продажи</span>
+          <span class="value" id="out-sale"></span>
+        </div>
+      </div>
+    </div>
+
+    <p class="footer">Калькулятор для магазина <strong>«1000 мелочей»</strong></p>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /*
+        === Ссылки на элементы страницы ===
+        document.getElementById — находит элемент по атрибуту id
+      */
+      var form = document.getElementById('calc-form');
+      var messageEl = document.getElementById('message');
+      var resultsEl = document.getElementById('results');
+
+      var outPlastic = document.getElementById('out-plastic');
+      var outPrinter = document.getElementById('out-printer');
+      var outExtra = document.getElementById('out-extra');
+      var outCost = document.getElementById('out-cost');
+      var outSale = document.getElementById('out-sale');
+
+      /**
+       * Показывает сообщение об ошибке и скрывает результаты.
+       * @param {string} text — текст для пользователя
+       */
+      function showError(text) {
+        messageEl.textContent = text;
+        messageEl.classList.add('visible');
+        resultsEl.classList.remove('visible');
+      }
+
+      /** Скрывает сообщение об ошибке */
+      function hideError() {
+        messageEl.classList.remove('visible');
+        messageEl.textContent = '';
+      }
+
+      /**
+       * Читает значение поля как число.
+       * trim() убирает пробелы по краям строки.
+       * @param {string} id — id поля ввода
+       * @returns {number|null} число или null, если пусто или не число
+       */
+      function readNumber(id) {
+        var input = document.getElementById(id);
+        var raw = input.value.trim();
+        if (raw === '') {
+          return null;
+        }
+        var n = parseFloat(raw.replace(',', '.'));
+        if (isNaN(n)) {
+          return null;
+        }
+        return n;
+      }
+
+      /**
+       * Форматирует сумму в рублях: пробел как разделитель тысяч, запятая — дробная часть (как часто в РФ).
+       */
+      function formatMoney(value) {
+        var s = Math.abs(value).toFixed(2);
+        var dot = s.indexOf('.');
+        var intPart = s.slice(0, dot);
+        var decPart = s.slice(dot + 1);
+        intPart = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
+        var sign = value < 0 ? '−' : '';
+        return sign + intPart + ',' + decPart + '\u00a0₽';
+      }
+
+      /**
+       * Обработчик отправки формы (клик по кнопке или Enter в поле).
+       */
+      form.addEventListener('submit', function (event) {
+        // preventDefault() — не перезагружать страницу (стандартное поведение формы)
+        event.preventDefault();
+
+        var weight = readNumber('weight');
+        var plasticPerKg = readNumber('plastic-price');
+        var hours = readNumber('hours');
+        var hourRate = readNumber('hour-rate');
+        var extra = readNumber('extra');
+        var markup = readNumber('markup');
+
+        // Проверяем каждое поле по очереди — пользователю понятнее, что именно не заполнено
+        if (weight === null) {
+          showError('Укажите вес модели в граммах.');
+          return;
+        }
+        if (weight < 0) {
+          showError('Вес не может быть отрицательным.');
+          return;
+        }
+
+        if (plasticPerKg === null) {
+          showError('Укажите стоимость пластика за 1 кг.');
+          return;
+        }
+        if (plasticPerKg < 0) {
+          showError('Стоимость пластика не может быть отрицательной.');
+          return;
+        }
+
+        if (hours === null) {
+          showError('Укажите время печати в часах.');
+          return;
+        }
+        if (hours < 0) {
+          showError('Время печати не может быть отрицательным.');
+          return;
+        }
+
+        if (hourRate === null) {
+          showError('Укажите стоимость 1 часа работы принтера.');
+          return;
+        }
+        if (hourRate < 0) {
+          showError('Стоимость часа не может быть отрицательной.');
+          return;
+        }
+
+        if (extra === null) {
+          showError('Укажите дополнительные расходы (можно ввести 0, если их нет).');
+          return;
+        }
+        if (extra < 0) {
+          showError('Дополнительные расходы не могут быть отрицательными.');
+          return;
+        }
+
+        if (markup === null) {
+          showError('Укажите наценку в процентах.');
+          return;
+        }
+        if (markup < 0) {
+          showError('Наценка не может быть отрицательной.');
+          return;
+        }
+
+        hideError();
+
+        /*
+          === Формулы ===
+          Пластик: вес в кг = граммы / 1000, умножаем на цену за кг
+          Принтер: часы × ставка за час
+          Себестоимость = пластик + принтер + доп. расходы
+          Цена продажи = себестоимость × (1 + наценка/100)
+        */
+        var plasticCost = (weight / 1000) * plasticPerKg;
+        var printerCost = hours * hourRate;
+        var extraCost = extra;
+        var costPrice = plasticCost + printerCost + extraCost;
+        var salePrice = costPrice * (1 + markup / 100);
+
+        outPlastic.textContent = formatMoney(plasticCost);
+        outPrinter.textContent = formatMoney(printerCost);
+        outExtra.textContent = formatMoney(extraCost);
+        outCost.textContent = formatMoney(costPrice);
+        outSale.textContent = formatMoney(salePrice);
+
+        resultsEl.classList.add('visible');
+      });
+    })();
+  </script>
+</body>
+</html>
