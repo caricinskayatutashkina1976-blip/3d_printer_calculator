@@ -76,7 +76,7 @@
         radial-gradient(ellipse 60% 40% at 100% 100%, rgba(232, 93, 4, 0.05), transparent);
       line-height: 1.55;
       padding: 0 16px 40px;
-      padding-top: 88px;
+      padding-top: 70px;
       transition: var(--transition-theme);
     }
 
@@ -86,14 +86,14 @@
         radial-gradient(ellipse 50% 35% at 0% 100%, rgba(255, 140, 66, 0.06), transparent);
     }
 
-    /* === Кнопка темы: фиксированно в правом верхнем углу === */
+    /* Кнопка темы: справа сверху; подпись «🌙 Тёмная» / «☀️ Светлая» — понятно, куда переключит */
     .theme-toggle {
       position: fixed;
-      top: 16px;
-      right: 16px;
+      top: 14px;
+      right: 14px;
       z-index: 100;
-      width: 48px;
-      height: 48px;
+      min-height: 44px;
+      padding: 10px 14px;
       border: 1px solid var(--border);
       border-radius: var(--radius-pill);
       background: var(--bg-elevated);
@@ -102,35 +102,36 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.35rem;
-      line-height: 1;
+      font-size: 0.875rem;
+      font-weight: 600;
+      line-height: 1.2;
+      white-space: nowrap;
       transition: transform 0.2s ease, box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
     }
 
     .theme-toggle:hover {
-      transform: scale(1.06);
+      transform: scale(1.03);
       box-shadow: var(--shadow-md);
       border-color: var(--accent);
     }
 
     .theme-toggle:active {
-      transform: scale(0.96);
+      transform: scale(0.98);
     }
 
-    /* В светлой теме — 🌙 (перейти в тёмную), в тёмной — ☀️ (вернуться в светлую) */
-    :root[data-theme="light"] .theme-toggle .icon-sun {
+    :root[data-theme="light"] .theme-toggle .label-to-light {
       display: none;
     }
 
-    :root[data-theme="light"] .theme-toggle .icon-moon {
+    :root[data-theme="light"] .theme-toggle .label-to-dark {
       display: inline;
     }
 
-    :root[data-theme="dark"] .theme-toggle .icon-sun {
+    :root[data-theme="dark"] .theme-toggle .label-to-light {
       display: inline;
     }
 
-    :root[data-theme="dark"] .theme-toggle .icon-moon {
+    :root[data-theme="dark"] .theme-toggle .label-to-dark {
       display: none;
     }
 
@@ -193,19 +194,8 @@
       letter-spacing: 0.01em;
     }
 
-    .brand-text .subtitle {
-      margin: 8px 0 0;
-      font-size: 0.88rem;
-      color: var(--text-muted);
-      max-width: 36ch;
-    }
-
     :root[data-theme="dark"] .brand-text h1 {
       color: #f5f2ed;
-    }
-
-    :root[data-theme="dark"] .brand-text .subtitle {
-      color: rgba(245, 242, 237, 0.75);
     }
 
     /* Карточка калькулятора */
@@ -262,28 +252,57 @@
       color: #9a9590;
     }
 
-    .btn {
-      width: 100%;
-      margin-top: 10px;
-      padding: 15px 20px;
-      font-size: 1rem;
-      font-weight: 600;
-      color: #fff;
-      background: linear-gradient(135deg, var(--accent-hover) 0%, var(--accent) 55%, #c2410c 100%);
-      border: none;
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      box-shadow: 0 6px 24px var(--accent-glow);
-      transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.2s ease;
+    /* Ряд кнопок: расчёт + очистка; на узком экране переносятся */
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
     }
 
-    .btn:hover {
+    .form-actions .btn {
+      flex: 1 1 160px;
+      min-width: 0;
+      margin-top: 0;
+      padding: 15px 16px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-primary {
+      color: #fff;
+      border: none;
+      background: linear-gradient(135deg, var(--accent-hover) 0%, var(--accent) 55%, #c2410c 100%);
+      box-shadow: 0 6px 24px var(--accent-glow);
+    }
+
+    .btn-primary:hover {
       box-shadow: 0 10px 32px var(--accent-glow);
       filter: brightness(1.05);
       transform: translateY(-1px);
     }
 
-    .btn:active {
+    .btn-primary:active {
+      transform: translateY(0) scale(0.99);
+    }
+
+    .btn-clear {
+      color: var(--text);
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-clear:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+
+    .btn-clear:active {
       transform: translateY(0) scale(0.99);
     }
 
@@ -357,47 +376,48 @@
     }
 
     .result-row.highlight {
-      margin-top: 10px;
-      padding: 16px 16px;
+      margin-top: 14px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      text-align: center;
+      padding: 20px 18px 22px;
       background: var(--accent-soft);
       border-radius: var(--radius-sm);
-      border: 1px solid rgba(232, 93, 4, 0.2);
+      border: 1px solid rgba(232, 93, 4, 0.28);
+      box-shadow: 0 8px 28px rgba(232, 93, 4, 0.12);
     }
 
-    .result-row.highlight .name,
+    .result-row.highlight .name {
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
     .result-row.highlight .value {
       color: #c2410c;
-      font-weight: 700;
-    }
-
-    :root[data-theme="dark"] .result-row.highlight .name,
-    :root[data-theme="dark"] .result-row.highlight .value {
-      color: #c2410c;
-    }
-
-    .footer {
-      margin-top: 32px;
+      font-weight: 800;
+      font-size: clamp(1.65rem, 6vw, 2.15rem);
+      line-height: 1.15;
       text-align: center;
-      font-size: 0.86rem;
-      color: var(--text-muted);
     }
 
-    :root[data-theme="dark"] .footer {
-      color: rgba(245, 242, 237, 0.55);
-    }
-
-    .footer strong {
-      color: var(--text);
-      font-weight: 600;
-    }
-
-    :root[data-theme="dark"] .footer strong {
-      color: rgba(245, 242, 237, 0.9);
+    :root[data-theme="dark"] .result-row.highlight .value {
+      color: #b45309;
     }
 
     @media (max-width: 480px) {
       body {
-        padding-top: 80px;
+        padding-top: 76px;
+      }
+
+      .theme-toggle {
+        font-size: 0.8rem;
+        padding: 8px 12px;
+        right: 10px;
+        top: 10px;
       }
 
       .site-header {
@@ -406,22 +426,17 @@
         padding: 22px 18px;
       }
 
-      .brand-text .subtitle {
-        max-width: none;
-        margin-left: auto;
-        margin-right: auto;
+      .form-actions .btn {
+        flex: 1 1 100%;
       }
     }
   </style>
 </head>
 <body>
-  <!--
-    Кнопка смены темы: aria-label для скринридеров.
-    В светлой теме видна 🌙 (переключить на тёмную), в тёмной — ☀️ (на светлую).
-  -->
+  <!-- Тема: в светлой — «🌙 Тёмная», в тёмной — «☀️ Светлая» (куда переключит по нажатию) -->
   <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Переключить тему оформления">
-    <span class="icon-sun" aria-hidden="true">☀️</span>
-    <span class="icon-moon" aria-hidden="true">🌙</span>
+    <span class="label-to-light" aria-hidden="true">☀️ Светлая</span>
+    <span class="label-to-dark" aria-hidden="true">🌙 Тёмная</span>
   </button>
 
   <div class="shell">
@@ -438,45 +453,47 @@
       <div class="brand-text">
         <h1>«1000 мелочей»</h1>
         <p class="tagline">Калькулятор стоимости 3D-печати</p>
-        <p class="subtitle">Укажите параметры ниже — все вычисления выполняются локально в браузере.</p>
       </div>
     </header>
 
     <div class="card">
-      <p class="card-lead">Заполните поля и нажмите «Рассчитать стоимость».</p>
+      <p class="card-lead">Заполните поля и нажмите «Рассчитать стоимость». Расчёт выполняется в браузере, без отправки данных в интернет.</p>
 
       <form id="calc-form" novalidate>
         <div class="field">
           <label for="weight">Вес модели, г</label>
-          <input type="number" id="weight" name="weight" min="0" step="0.01" placeholder="Например, 45" autocomplete="off">
+          <input type="number" id="weight" name="weight" min="0" step="0.01" placeholder="80" autocomplete="off">
         </div>
 
         <div class="field">
           <label for="plastic-price">Стоимость пластика за 1 кг, ₽</label>
-          <input type="number" id="plastic-price" name="plastic-price" min="0" step="0.01" placeholder="Например, 1200" autocomplete="off">
+          <input type="number" id="plastic-price" name="plastic-price" min="0" step="0.01" placeholder="1800" autocomplete="off">
         </div>
 
         <div class="field">
           <label for="hours">Время печати, ч</label>
-          <input type="number" id="hours" name="hours" min="0" step="0.01" placeholder="Например, 3.5" autocomplete="off">
+          <input type="number" id="hours" name="hours" min="0" step="0.01" placeholder="5" autocomplete="off">
         </div>
 
         <div class="field">
           <label for="hour-rate">Стоимость 1 ч работы принтера, ₽</label>
-          <input type="number" id="hour-rate" name="hour-rate" min="0" step="0.01" placeholder="Например, 50" autocomplete="off">
+          <input type="number" id="hour-rate" name="hour-rate" min="0" step="0.01" placeholder="30" autocomplete="off">
         </div>
 
         <div class="field">
           <label for="extra">Дополнительные расходы, ₽</label>
-          <input type="number" id="extra" name="extra" min="0" step="0.01" placeholder="Электричество, упаковка… или 0" autocomplete="off">
+          <input type="number" id="extra" name="extra" min="0" step="0.01" placeholder="50" autocomplete="off">
         </div>
 
         <div class="field">
           <label for="markup">Наценка, %</label>
-          <input type="number" id="markup" name="markup" min="0" step="0.1" placeholder="Например, 30" autocomplete="off">
+          <input type="number" id="markup" name="markup" min="0" step="0.1" placeholder="100" autocomplete="off">
         </div>
 
-        <button type="submit" class="btn">Рассчитать стоимость</button>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Рассчитать стоимость</button>
+          <button type="button" class="btn btn-clear" id="btn-clear">Очистить</button>
+        </div>
       </form>
 
       <div id="message" class="message error" role="alert"></div>
@@ -505,8 +522,6 @@
         </div>
       </div>
     </div>
-
-    <p class="footer">Калькулятор для магазина <strong>«1000 мелочей»</strong></p>
   </div>
 
   <script>
@@ -520,6 +535,7 @@
       var messageEl = document.getElementById('message');
       var resultsEl = document.getElementById('results');
       var themeToggle = document.getElementById('theme-toggle');
+      var btnClear = document.getElementById('btn-clear');
       var root = document.documentElement;
       var brandLogoWrap = document.getElementById('brand-logo');
 
@@ -544,20 +560,25 @@
         }
       }
 
-      /** Сохраняет выбранную тему и переключает светлая ↔ тёмная */
+      /** Сохраняет тему в localStorage и переключает светлая ↔ тёмная */
       function toggleTheme() {
         var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
         root.setAttribute('data-theme', next);
         try {
           localStorage.setItem(THEME_KEY, next);
         } catch (e) {}
+        syncThemeToggleAria();
+      }
+
+      /** Подпись кнопки темы для скринридеров: что произойдёт по нажатию */
+      function syncThemeToggleAria() {
+        if (!themeToggle) return;
+        var dark = root.getAttribute('data-theme') === 'dark';
+        themeToggle.setAttribute('aria-label', dark ? 'Включить светлую тему' : 'Включить тёмную тему');
       }
 
       applyStoredTheme();
-
-      themeToggle.addEventListener('click', function () {
-        toggleTheme();
-      });
+      syncThemeToggleAria();
 
       /**
        * Пытаемся загрузить assets/logo.png. Если файл есть — показываем его вместо SVG.
@@ -592,6 +613,28 @@
       function hideError() {
         messageEl.classList.remove('visible');
         messageEl.textContent = '';
+      }
+
+      /** Очистка полей и сброс сообщения / результатов */
+      function clearForm() {
+        ['weight', 'plastic-price', 'hours', 'hour-rate', 'extra', 'markup'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.value = '';
+        });
+        hideError();
+        resultsEl.classList.remove('visible');
+        outPlastic.textContent = '';
+        outPrinter.textContent = '';
+        outExtra.textContent = '';
+        outCost.textContent = '';
+        outSale.textContent = '';
+      }
+
+      if (themeToggle) {
+        themeToggle.addEventListener('click', toggleTheme);
+      }
+      if (btnClear) {
+        btnClear.addEventListener('click', clearForm);
       }
 
       function readNumber(id) {
